@@ -1,0 +1,785 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="initial-scale=1,user-scalable=no,maximum-scale=1,width=device-width">
+        <meta name="mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <link rel="stylesheet" href="css/leaflet.css">
+        <link rel="stylesheet" href="css/L.Control.Layers.Tree.css">
+        <link rel="stylesheet" href="css/qgis2web.css">
+        <link rel="stylesheet" href="css/fontawesome-all.min.css">
+        <link rel="stylesheet" href="css/leaflet.photon.css">
+        <style>
+        html, body, #map {
+            width: 100%;
+            height: 100%;
+            padding: 0;
+            margin: 0;
+        }
+        </style>
+        <title></title>
+    </head>
+    <body>
+        <div id="map">
+        </div>
+        <script src="js/qgis2web_expressions.js"></script>
+        <script src="js/leaflet.js"></script>
+        <script src="js/L.Control.Layers.Tree.min.js"></script>
+        <script src="js/leaflet.rotatedMarker.js"></script>
+        <script src="js/leaflet.pattern.js"></script>
+        <script src="js/leaflet-hash.js"></script>
+        <script src="js/Autolinker.min.js"></script>
+        <script src="js/rbush.min.js"></script>
+        <script src="js/labelgun.min.js"></script>
+        <script src="js/labels.js"></script>
+        <script src="js/leaflet.photon.js"></script>
+        <script src="data/DATA_Inovasi_1.js"></script>
+        <script>
+        var map = L.map('map', {
+            zoomControl:false, maxZoom:28, minZoom:1
+        }).fitBounds([[-7.8483093841036835,107.61297776614072],[-7.00950552544138,108.73128711463953]]);
+        var hash = new L.Hash(map);
+        map.attributionControl.setPrefix('<a href="https://github.com/tomchadwin/qgis2web" target="_blank">qgis2web</a> &middot; <a href="https://leafletjs.com" title="A JS library for interactive maps">Leaflet</a> &middot; <a href="https://qgis.org">QGIS</a>');
+        var autolinker = new Autolinker({truncate: {length: 30, location: 'smart'}});
+        // remove popup's row if "visible-with-data"
+        function removeEmptyRowsFromPopupContent(content, feature) {
+         var tempDiv = document.createElement('div');
+         tempDiv.innerHTML = content;
+         var rows = tempDiv.querySelectorAll('tr');
+         for (var i = 0; i < rows.length; i++) {
+             var td = rows[i].querySelector('td.visible-with-data');
+             var key = td ? td.id : '';
+             if (td && td.classList.contains('visible-with-data') && feature.properties[key] == null) {
+                 rows[i].parentNode.removeChild(rows[i]);
+             }
+         }
+         return tempDiv.innerHTML;
+        }
+        // add class to format popup if it contains media
+		function addClassToPopupIfMedia(content, popup) {
+			var tempDiv = document.createElement('div');
+			tempDiv.innerHTML = content;
+			if (tempDiv.querySelector('td img')) {
+				popup._contentNode.classList.add('media');
+					// Delay to force the redraw
+					setTimeout(function() {
+						popup.update();
+					}, 10);
+			} else {
+				popup._contentNode.classList.remove('media');
+			}
+		}
+        var zoomControl = L.control.zoom({
+            position: 'topleft'
+        }).addTo(map);
+        var bounds_group = new L.featureGroup([]);
+        function setBounds() {
+        }
+        map.createPane('pane_EsriWorldImagery_0');
+        map.getPane('pane_EsriWorldImagery_0').style.zIndex = 400;
+        var layer_EsriWorldImagery_0 = L.tileLayer('https://server.arcgisonline.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+            pane: 'pane_EsriWorldImagery_0',
+            opacity: 1.0,
+            attribution: '<a href="https://wiki.openstreetmap.org/wiki/Esri">Terms & Feedback</a>',
+            minZoom: 1,
+            maxZoom: 28,
+            minNativeZoom: 0,
+            maxNativeZoom: 22
+        });
+        layer_EsriWorldImagery_0;
+        map.addLayer(layer_EsriWorldImagery_0);
+        function pop_DATA_Inovasi_1(feature, layer) {
+            var popupContent = '<table>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['OBJECTID'] !== null ? autolinker.link(String(feature.properties['OBJECTID']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">WADMKC</th>\
+                        <td>' + (feature.properties['WADMKC'] !== null ? autolinker.link(String(feature.properties['WADMKC']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Shape_Leng'] !== null ? autolinker.link(String(feature.properties['Shape_Leng']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Shape_Area'] !== null ? autolinker.link(String(feature.properties['Shape_Area']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['KECAMATAN'] !== null ? autolinker.link(String(feature.properties['KECAMATAN']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">INOVASI1</th>\
+                        <td>' + (feature.properties['INOVASI1'] !== null ? autolinker.link(String(feature.properties['INOVASI1']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['INOVASI2'] !== null ? autolinker.link(String(feature.properties['INOVASI2']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['INOVASI3'] !== null ? autolinker.link(String(feature.properties['INOVASI3']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['INOVASI4'] !== null ? autolinker.link(String(feature.properties['INOVASI4']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['INOVASI5'] !== null ? autolinker.link(String(feature.properties['INOVASI5']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['INOVASI6'] !== null ? autolinker.link(String(feature.properties['INOVASI6']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['INOVASI7'] !== null ? autolinker.link(String(feature.properties['INOVASI7']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
+        }
+
+        function style_DATA_Inovasi_1_0(feature) {
+            switch(String(feature.properties['WADMKC'])) {
+                case 'BANTARKALONG':
+                    return {
+                pane: 'pane_DATA_Inovasi_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(201,131,87,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'BOJONGASIH':
+                    return {
+                pane: 'pane_DATA_Inovasi_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(36,228,39,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'BOJONGGAMBIR':
+                    return {
+                pane: 'pane_DATA_Inovasi_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(228,176,116,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'CIAWI':
+                    return {
+                pane: 'pane_DATA_Inovasi_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(206,63,19,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'CIBALONG':
+                    return {
+                pane: 'pane_DATA_Inovasi_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(20,212,199,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'CIGALONTANG':
+                    return {
+                pane: 'pane_DATA_Inovasi_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(223,140,132,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'CIKALONG':
+                    return {
+                pane: 'pane_DATA_Inovasi_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(50,218,28,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'CIKATOMAS':
+                    return {
+                pane: 'pane_DATA_Inovasi_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(79,209,103,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'CINEAM':
+                    return {
+                pane: 'pane_DATA_Inovasi_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(147,234,34,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'CIPATUJAH':
+                    return {
+                pane: 'pane_DATA_Inovasi_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(212,14,238,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'CISAYONG':
+                    return {
+                pane: 'pane_DATA_Inovasi_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(188,209,54,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'CULAMEGA':
+                    return {
+                pane: 'pane_DATA_Inovasi_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(124,181,216,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'GUNUNGTANJUNG':
+                    return {
+                pane: 'pane_DATA_Inovasi_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(240,124,219,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'JAMANIS':
+                    return {
+                pane: 'pane_DATA_Inovasi_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(189,215,123,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'JATIWARAS':
+                    return {
+                pane: 'pane_DATA_Inovasi_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(108,207,71,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'KADIPATEN':
+                    return {
+                pane: 'pane_DATA_Inovasi_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(92,203,145,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'KARANGJAYA':
+                    return {
+                pane: 'pane_DATA_Inovasi_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(66,143,232,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'KARANGNUNGGAL':
+                    return {
+                pane: 'pane_DATA_Inovasi_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(68,224,120,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'LEUWISARI':
+                    return {
+                pane: 'pane_DATA_Inovasi_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(40,101,235,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'MANGUNREJA':
+                    return {
+                pane: 'pane_DATA_Inovasi_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(45,219,181,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'MANONJAYA':
+                    return {
+                pane: 'pane_DATA_Inovasi_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(215,17,60,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'PADAKEMBANG':
+                    return {
+                pane: 'pane_DATA_Inovasi_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(227,135,141,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'PAGERAGEUNG':
+                    return {
+                pane: 'pane_DATA_Inovasi_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(105,220,178,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'PANCATENGAH':
+                    return {
+                pane: 'pane_DATA_Inovasi_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(212,57,160,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'PARUNGPONTENG':
+                    return {
+                pane: 'pane_DATA_Inovasi_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(176,109,224,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'PUSPAHIANG':
+                    return {
+                pane: 'pane_DATA_Inovasi_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(67,70,234,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'RAJAPOLAH':
+                    return {
+                pane: 'pane_DATA_Inovasi_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(137,68,226,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'SALAWU':
+                    return {
+                pane: 'pane_DATA_Inovasi_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(226,65,148,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'SALOPA':
+                    return {
+                pane: 'pane_DATA_Inovasi_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(101,218,229,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'SARIWANGI':
+                    return {
+                pane: 'pane_DATA_Inovasi_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(209,94,205,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'SINGAPARNA':
+                    return {
+                pane: 'pane_DATA_Inovasi_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(240,183,60,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'SODONGHILIR':
+                    return {
+                pane: 'pane_DATA_Inovasi_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(18,188,240,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'SUKAHENING':
+                    return {
+                pane: 'pane_DATA_Inovasi_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(114,201,52,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'SUKARAJA':
+                    return {
+                pane: 'pane_DATA_Inovasi_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(133,117,238,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'SUKARAME':
+                    return {
+                pane: 'pane_DATA_Inovasi_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(205,107,240,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'SUKARATU':
+                    return {
+                pane: 'pane_DATA_Inovasi_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(239,40,113,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'SUKARESIK':
+                    return {
+                pane: 'pane_DATA_Inovasi_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(20,56,235,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'TANJUNGJAYA':
+                    return {
+                pane: 'pane_DATA_Inovasi_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(113,69,224,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'TARAJU':
+                    return {
+                pane: 'pane_DATA_Inovasi_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(221,193,54,1.0)',
+                interactive: true,
+            }
+                    break;
+                default:
+                    return {
+                pane: 'pane_DATA_Inovasi_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(235,233,105,1.0)',
+                interactive: true,
+            }
+                    break;
+            }
+        }
+        map.createPane('pane_DATA_Inovasi_1');
+        map.getPane('pane_DATA_Inovasi_1').style.zIndex = 401;
+        map.getPane('pane_DATA_Inovasi_1').style['mix-blend-mode'] = 'normal';
+        var layer_DATA_Inovasi_1 = new L.geoJson(json_DATA_Inovasi_1, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_DATA_Inovasi_1',
+            layerName: 'layer_DATA_Inovasi_1',
+            pane: 'pane_DATA_Inovasi_1',
+            onEachFeature: pop_DATA_Inovasi_1,
+            style: style_DATA_Inovasi_1_0,
+        });
+        bounds_group.addLayer(layer_DATA_Inovasi_1);
+        map.addLayer(layer_DATA_Inovasi_1);
+        setBounds();
+        var i = 0;
+        layer_DATA_Inovasi_1.eachLayer(function(layer) {
+            var context = {
+                feature: layer.feature,
+                variables: {}
+            };
+            layer.bindTooltip((layer.feature.properties['WADMKC'] !== null?String('<div style="color: #323232; font-size: 10pt; font-family: \'Open Sans\', sans-serif;">' + layer.feature.properties['WADMKC']) + '</div>':''), {permanent: true, offset: [-0, -16], className: 'css_DATA_Inovasi_1'});
+            labels.push(layer);
+            totalMarkers += 1;
+              layer.added = true;
+              addLabel(layer, i);
+              i++;
+        });
+        resetLabels([layer_DATA_Inovasi_1]);
+        map.on("zoomend", function(){
+            resetLabels([layer_DATA_Inovasi_1]);
+        });
+        map.on("layeradd", function(){
+            resetLabels([layer_DATA_Inovasi_1]);
+        });
+        map.on("layerremove", function(){
+            resetLabels([layer_DATA_Inovasi_1]);
+        });
+        </script>
+    </body>
+</html>
